@@ -1,0 +1,14 @@
+﻿target/
+*.log
+hs_err_pid*.log
+replay_pid*.log
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+.env
+*.properties.local
+src/main/java/com/gara/util/GeneratePassword.java
