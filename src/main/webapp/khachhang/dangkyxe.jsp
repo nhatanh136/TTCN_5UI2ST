@@ -1,4 +1,4 @@
-
+﻿
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
 <%
@@ -23,7 +23,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Đăng ký xe - Garage Premium</title>
+    <title>Đăng ký xe - FastAuto</title>
 
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -338,9 +338,15 @@
             }
         }
     </style>
+    <link rel="icon" type="image/svg+xml" href="<%= request.getContextPath() %>/images/fastauto-wheel.svg">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/fastauto.css">
+<%@ include file="/WEB-INF/includes/sidebar-head.jspf" %>
 </head>
 
 <body>
+<%@ include file="/WEB-INF/includes/sidebar.jspf" %>
+<div class="fa-page-content">
+
 
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg">
@@ -349,7 +355,7 @@
         <a class="navbar-brand"
            href="<%= request.getContextPath() %>/index.jsp">
             <i class="bi bi-car-front-fill brand-icon"></i>
-            GARAGE PREMIUM
+            FASTAUTO
         </a>
 
         <a href="<%= request.getContextPath() %>/logout"
@@ -541,5 +547,20 @@
     </div>
 </div>
 
+
+<a class="gp-home-float" href="<%= request.getContextPath() %>/index.jsp" title="Quay lại trang chủ">
+    <span aria-hidden="true">⌂</span><span>Quay lại trang chủ</span>
+</a>
+<style>
+.gp-home-float{position:fixed;right:22px;bottom:20px;z-index:1200;display:inline-flex;align-items:center;gap:9px;
+padding:12px 17px;border-radius:12px;background:#101d32;color:#fff;text-decoration:none;
+font:600 12px 'Be Vietnam Pro',sans-serif;box-shadow:0 5px 18px rgba(16,29,50,.2);transition:.2s}
+.gp-home-float:hover{background:#f58220;color:#fff;transform:translateY(-2px)}
+@media(max-width:600px){.gp-home-float{right:12px;bottom:12px;padding:11px 13px}.gp-home-float span{display:none}}
+</style>
+
+
+</div>
 </body>
 </html>
+

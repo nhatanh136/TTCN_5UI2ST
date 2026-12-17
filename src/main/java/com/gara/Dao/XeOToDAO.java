@@ -39,6 +39,22 @@ public class XeOToDAO {
     }
 
 
+
+    // Kiem tra khach hang da dang ky it nhat mot xe hay chua
+    public boolean coXeDangKy(int maKhachHang) {
+        String sql = "SELECT 1 FROM XeOTo WHERE MaKhachHang = ? LIMIT 1";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, maKhachHang);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     // Them xe moi
     public boolean themXe(XeOTo xe) {
 

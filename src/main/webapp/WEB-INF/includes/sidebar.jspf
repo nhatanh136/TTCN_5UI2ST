@@ -1,0 +1,142 @@
+﻿<%
+    javax.servlet.http.HttpSession sbSession = request.getSession(false);
+
+    if (sbSession == null
+            || sbSession.getAttribute("maTaiKhoan") == null
+            || sbSession.getAttribute("vaiTro") == null) {
+        response.sendRedirect(request.getContextPath() + "/login.jsp");
+        return;
+    }
+
+    String sbRoleRaw = String.valueOf(sbSession.getAttribute("vaiTro"));
+    String sbRoleNormalized = java.text.Normalizer.normalize(
+            sbRoleRaw, java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "")
+            .replaceAll("[\\s_-]", "")
+            .toLowerCase(java.util.Locale.ROOT);
+
+    boolean sbIsAdmin = sbRoleNormalized.equals("admin")
+            || sbRoleNormalized.equals("quantri")
+            || sbRoleNormalized.equals("quantrivien");
+
+    boolean sbIsEmployee = sbRoleNormalized.equals("nhanvien")
+            || sbRoleNormalized.equals("employee");
+
+    boolean sbIsCustomer = sbRoleNormalized.equals("khachhang")
+            || sbRoleNormalized.equals("customer");
+
+    if (!sbIsAdmin && !sbIsEmployee && !sbIsCustomer) {
+        sbSession.invalidate();
+        response.sendRedirect(request.getContextPath() + "/login.jsp");
+        return;
+    }
+
+    String sbContext = request.getContextPath();
+    String sbPath = request.getRequestURI().substring(sbContext.length());
+    String sbFunction = request.getParameter("chucNang");
+
+    boolean sbIsMyAppointments = "lichcuatoi".equalsIgnoreCase(sbFunction);
+
+    boolean sbActiveHome = "/index.jsp".equals(sbPath) || "/".equals(sbPath);
+    boolean sbActiveCustomers = sbPath.startsWith("/admin/khachhang");
+    boolean sbActiveStaff = sbPath.startsWith("/admin/nhanvien");
+    boolean sbActiveAdminParts = sbPath.startsWith("/admin/kho-phutung");
+    boolean sbActiveRevenue = sbPath.startsWith("/admin/doanhthu");
+
+    boolean sbActiveAppointments = sbPath.startsWith("/datlich")
+            && !sbIsMyAppointments;
+    boolean sbActiveMyAppointments = sbPath.startsWith("/datlich")
+            && sbIsMyAppointments;
+
+    boolean sbActiveEmployeeRepair = sbPath.startsWith("/nhanvien/phieusuachua");
+    boolean sbActiveEmployeeParts = sbPath.startsWith("/nhanvien/kho-phutung");
+
+    boolean sbActiveRegisterCar = sbPath.startsWith("/dangkyxe");
+    boolean sbActiveMyCars = sbPath.startsWith("/xecuatoi");
+    boolean sbActiveCustomerRepair = sbPath.startsWith("/khachhang/phieusuachua");
+    boolean sbActivePayment = sbPath.startsWith("/thanhtoan")
+            || sbPath.startsWith("/khachhang/hoadon");
+%>
+
+<aside class="fa-sidebar">
+    <div class="fa-brand">
+        <div class="fa-brand-icon">
+            <img src="<%= sbContext %>/images/fastauto-wheel.svg" alt="FastAuto">
+        </div>
+        <h2>FastAuto</h2>
+        <p>AUTOMOTIVE CARE &amp; SERVICE</p>
+    </div>
+
+    <% if (sbIsAdmin) { %>
+        <div class="fa-menu-label">QUẢN TRỊ HỆ THỐNG</div>
+
+        <a class="fa-menu-link <%= sbActiveHome ? "active" : "" %>" href="<%= sbContext %>/index.jsp">
+            <i class="fa-solid fa-house"></i><span>Trang chủ</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveCustomers ? "active" : "" %>" href="<%= sbContext %>/admin/khachhang">
+            <i class="fa-solid fa-users"></i><span>Quản lý khách hàng</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveStaff ? "active" : "" %>" href="<%= sbContext %>/admin/nhanvien.jsp">
+            <i class="fa-solid fa-user-tie"></i><span>Quản lý nhân viên</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveAdminParts ? "active" : "" %>" href="<%= sbContext %>/admin/kho-phutung">
+            <i class="fa-solid fa-gears"></i><span>Quản lý phụ tùng</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveRevenue ? "active" : "" %>" href="<%= sbContext %>/admin/doanhthu">
+            <i class="fa-solid fa-chart-line"></i><span>Báo cáo doanh thu</span>
+        </a>
+        <a class="fa-menu-link <%= sbActivePayment ? "active" : "" %>" href="<%= sbContext %>/thanhtoan">
+            <i class="fa-solid fa-file-invoice-dollar"></i><span>Thanh toán &amp; hóa đơn</span>
+        </a>
+
+    <% } else if (sbIsEmployee) { %>
+        <div class="fa-menu-label">NGHIỆP VỤ NHÂN VIÊN</div>
+
+        <a class="fa-menu-link <%= sbActiveHome ? "active" : "" %>" href="<%= sbContext %>/index.jsp">
+            <i class="fa-solid fa-house"></i><span>Trang chủ</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveAppointments ? "active" : "" %>" href="<%= sbContext %>/datlich">
+            <i class="fa-solid fa-calendar-check"></i><span>Quản lý lịch hẹn</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveEmployeeRepair ? "active" : "" %>" href="<%= sbContext %>/nhanvien/phieusuachua">
+            <i class="fa-solid fa-screwdriver-wrench"></i><span>Phiếu sửa chữa</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveEmployeeParts ? "active" : "" %>" href="<%= sbContext %>/nhanvien/kho-phutung">
+            <i class="fa-solid fa-gears"></i><span>Kho phụ tùng</span>
+        </a>
+        <a class="fa-menu-link <%= sbActivePayment ? "active" : "" %>" href="<%= sbContext %>/thanhtoan">
+            <i class="fa-solid fa-file-invoice-dollar"></i><span>Thanh toán &amp; hóa đơn</span>
+        </a>
+
+    <% } else if (sbIsCustomer) { %>
+        <div class="fa-menu-label">DỊCH VỤ KHÁCH HÀNG</div>
+
+        <a class="fa-menu-link <%= sbActiveHome ? "active" : "" %>" href="<%= sbContext %>/index.jsp">
+            <i class="fa-solid fa-house"></i><span>Trang chủ</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveAppointments ? "active" : "" %>" href="<%= sbContext %>/datlich">
+            <i class="fa-solid fa-calendar-plus"></i><span>Đặt lịch hẹn</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveMyAppointments ? "active" : "" %>" href="<%= sbContext %>/datlich?chucNang=lichcuatoi">
+            <i class="fa-solid fa-calendar-days"></i><span>Lịch hẹn của tôi</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveRegisterCar ? "active" : "" %>" href="<%= sbContext %>/dangkyxe">
+            <i class="fa-solid fa-car"></i><span>Đăng ký xe</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveMyCars ? "active" : "" %>" href="<%= sbContext %>/xecuatoi">
+            <i class="fa-solid fa-car-side"></i><span>Xe của tôi</span>
+        </a>
+        <a class="fa-menu-link <%= sbActiveCustomerRepair ? "active" : "" %>" href="<%= sbContext %>/khachhang/phieusuachua">
+            <i class="fa-solid fa-screwdriver-wrench"></i><span>Phiếu sửa chữa</span>
+        </a>
+        <a class="fa-menu-link <%= sbActivePayment ? "active" : "" %>" href="<%= sbContext %>/thanhtoan">
+            <i class="fa-solid fa-file-invoice-dollar"></i><span>Thanh toán &amp; hóa đơn</span>
+        </a>
+    <% } %>
+
+    <div class="fa-menu-divider"></div>
+
+    <a class="fa-menu-link fa-logout-link" href="<%= sbContext %>/logout">
+        <i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span>
+    </a>
+</aside>

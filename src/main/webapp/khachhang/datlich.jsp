@@ -1,11 +1,13 @@
-
+﻿
 <%@ page import="com.gara.Model.XeOTo" %>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
 <%@ page import="java.time.LocalDateTime" %>
 <%@ page import="java.time.LocalDate" %>
 
 <%
+    // KIỂM TRA ĐĂNG NHẬP
     if (session.getAttribute("maTaiKhoan") == null) {
         response.sendRedirect(request.getContextPath() + "/login.jsp");
         return;
@@ -18,12 +20,17 @@
         return;
     }
 
+    // DỮ LIỆU XE VÀ DỊCH VỤ
     List<XeOTo> danhSachXe =
         (List<XeOTo>) request.getAttribute("danhSachXe");
+
+    List<Map<String, Object>> danhSachDichVu =
+        (List<Map<String, Object>>) request.getAttribute("danhSachDichVu");
 
     String loi = (String) request.getAttribute("error");
     String thongBao = request.getParameter("thongBao");
 
+    // THỜI GIAN ĐẶT LỊCH TỐI THIỂU
     LocalDateTime thoiGianToiThieu = LocalDateTime.now().plusHours(24);
     LocalDate ngayToiThieu = thoiGianToiThieu.toLocalDate();
 
@@ -37,13 +44,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Đặt lịch sửa chữa - Garage Premium</title>
+    <title>Đặt lịch sửa chữa - FastAuto</title>
 
-    <!-- Bootstrap 5 -->
+    <!-- BOOTSTRAP -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
+    <!-- BOOTSTRAP ICONS -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -373,9 +380,15 @@
             }
         }
     </style>
+    <link rel="icon" type="image/svg+xml" href="<%= request.getContextPath() %>/images/fastauto-wheel.svg">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/fastauto.css">
+<%@ include file="/WEB-INF/includes/sidebar-head.jspf" %>
 </head>
 
 <body>
+<%@ include file="/WEB-INF/includes/sidebar.jspf" %>
+<div class="fa-page-content">
+
 
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg">
@@ -383,7 +396,7 @@
         <a class="navbar-brand"
            href="<%= request.getContextPath() %>/index.jsp">
             <i class="bi bi-car-front-fill brand-icon"></i>
-            GARAGE PREMIUM
+            FASTAUTO
         </a>
 
         <a href="<%= request.getContextPath() %>/logout"
@@ -491,6 +504,14 @@
                     ĐĂNG KÝ XE NGAY
                 </a>
 
+            <% } else if (danhSachDichVu == null || danhSachDichVu.isEmpty()) { %>
+
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Hiện chưa có dịch vụ nào đang áp dụng.
+                    Vui lòng liên hệ gara để được hỗ trợ.
+                </div>
+
             <% } else { %>
 
                 <div class="booking-notice">
@@ -529,6 +550,28 @@
                                 </option>
                             <% } %>
                         </select>
+                    </div>
+
+                    <!-- CHỌN DỊCH VỤ -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-wrench-adjustable field-icon"></i>
+                            Chọn dịch vụ
+                        </label>
+
+                        <select name="maDichVu" class="form-select" required>
+                            <option value="">-- Chọn dịch vụ cần thực hiện --</option>
+
+                            <% for (Map<String, Object> dichVu : danhSachDichVu) { %>
+                                <option value="<%= dichVu.get("maDichVu") %>">
+                                    <%= dichVu.get("tenDichVu") %>
+                                </option>
+                            <% } %>
+                        </select>
+
+                        <div class="field-hint">
+                            Vui lòng chọn dịch vụ phù hợp với nhu cầu của bạn.
+                        </div>
                     </div>
 
                     <!-- NGÀY HẸN -->
@@ -614,8 +657,7 @@
     const formDatLich = document.getElementById("formDatLich");
     const thongBaoGio = document.getElementById("thongBaoGio");
 
-    // Nhận thời điểm tối thiểu từ máy chủ.
-    // Tách từng thành phần để sử dụng giờ địa phương.
+    // THỜI ĐIỂM TỐI THIỂU DO MÁY CHỦ CUNG CẤP
     const mocThoiGian = "<%= thoiGianMin %>";
     const [phanNgay, phanGio] = mocThoiGian.split("T");
     const [nam, thang, ngay] = phanNgay.split("-").map(Number);
@@ -642,7 +684,6 @@
         }
 
         if (ngayDuocChon === phanNgay) {
-            // Làm tròn lên phút tiếp theo để không chọn sớm hơn 24 giờ.
             let tongPhut = gio * 60 + phut;
 
             if (giay > 0) {
@@ -709,7 +750,6 @@
                 thoiGianToiThieu.getTime()) {
 
                 event.preventDefault();
-
                 alert("Lịch hẹn phải được đặt trước ít nhất 24 giờ!");
                 return;
             }
@@ -718,7 +758,6 @@
                 gioHen.value > "17:00") {
 
                 event.preventDefault();
-
                 alert("Giờ hẹn phải nằm trong khoảng 07:00 - 17:00!");
             }
         });
@@ -727,5 +766,20 @@
     }
 </script>
 
+
+<a class="gp-home-float" href="<%= request.getContextPath() %>/index.jsp" title="Quay lại trang chủ">
+    <span aria-hidden="true">⌂</span><span>Quay lại trang chủ</span>
+</a>
+<style>
+.gp-home-float{position:fixed;right:22px;bottom:20px;z-index:1200;display:inline-flex;align-items:center;gap:9px;
+padding:12px 17px;border-radius:12px;background:#101d32;color:#fff;text-decoration:none;
+font:600 12px 'Be Vietnam Pro',sans-serif;box-shadow:0 5px 18px rgba(16,29,50,.2);transition:.2s}
+.gp-home-float:hover{background:#f58220;color:#fff;transform:translateY(-2px)}
+@media(max-width:600px){.gp-home-float{right:12px;bottom:12px;padding:11px 13px}.gp-home-float span{display:none}}
+</style>
+
+
+</div>
 </body>
 </html>
+

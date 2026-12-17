@@ -2,7 +2,6 @@
 package com.gara.servlet;
 
 import java.io.IOException;
-import java.net.URLEncoder;
 import java.util.List;
 
 import javax.servlet.ServletException;
@@ -45,94 +44,17 @@ public class KhachHangServlet extends HttpServlet {
         request.setAttribute("thongBao",
             request.getParameter("thongBao"));
         request.getRequestDispatcher(
-            "/khachhang/khachhang.jsp"
+            "/admin/khachhang.jsp"
         ).forward(request, response);
     }
 
-    // THEM, SUA, XOA
+    // Trang quản trị chỉ được tra cứu và xem thông tin khách hàng.
+    // Không tiếp nhận yêu cầu thêm, sửa hoặc xóa từ Admin.
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
-
-        request.setCharacterEncoding("UTF-8");
-
-        String action = request.getParameter("action");
-        String thongBao = "thatbai";
-
-        try {
-            if ("them".equals(action)) {
-
-                KhachHang kh = layThongTin(request);
-
-                if (duLieuHopLe(kh)) {
-                    if (khachHangDAO.themKhachHang(kh)) {
-                        thongBao = "themthanhcong";
-                    }
-                }
-
-            } else if ("sua".equals(action)) {
-
-                KhachHang kh = layThongTin(request);
-                kh.setMaKhachHang(
-                    Integer.parseInt(request.getParameter("maKhachHang"))
-                );
-
-                if (duLieuHopLe(kh)) {
-                    if (khachHangDAO.suaKhachHang(kh)) {
-                        thongBao = "suathanhcong";
-                    }
-                }
-
-            } else if ("xoa".equals(action)) {
-
-                int maKH = Integer.parseInt(
-                    request.getParameter("maKhachHang")
-                );
-
-                if (khachHangDAO.xoaKhachHang(maKH)) {
-                    thongBao = "xoathanhcong";
-                }
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        String url = request.getContextPath()
-                   + "/admin/khachhang?thongBao="
-                   + URLEncoder.encode(thongBao, "UTF-8");
-
-        response.sendRedirect(url);
-    }
-
-    // LAY DU LIEU TU FORM
-    private KhachHang layThongTin(HttpServletRequest request) {
-
-        KhachHang kh = new KhachHang();
-
-        String maTK = request.getParameter("maTaiKhoan");
-
-        if (maTK != null && !maTK.trim().isEmpty()) {
-            kh.setMaTaiKhoan(Integer.parseInt(maTK.trim()));
-        } else {
-            kh.setMaTaiKhoan(null);
-        }
-
-        kh.setHoTen(request.getParameter("hoTen"));
-        kh.setSoDienThoai(request.getParameter("soDienThoai"));
-        kh.setEmail(request.getParameter("email"));
-        kh.setDiaChi(request.getParameter("diaChi"));
-
-        return kh;
-    }
-
-    // KIEM TRA DU LIEU
-    private boolean duLieuHopLe(KhachHang kh) {
-
-        return kh.getHoTen() != null
-            && !kh.getHoTen().trim().isEmpty()
-            && kh.getSoDienThoai() != null
-            && kh.getSoDienThoai().matches("[0-9]{9,15}");
+        response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED,
+                "Chức năng này chỉ hỗ trợ tra cứu khách hàng.");
     }
 }

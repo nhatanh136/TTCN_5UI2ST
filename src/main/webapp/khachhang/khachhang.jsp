@@ -1,4 +1,4 @@
-
+﻿
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List, java.util.ArrayList, com.gara.Model.KhachHang" %>
 
@@ -117,9 +117,15 @@ td input { width: 100%; }
     body { padding: 12px; }
 }
 </style>
+    <link rel="icon" type="image/svg+xml" href="<%= request.getContextPath() %>/images/fastauto-wheel.svg">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/fastauto.css">
+<%@ include file="/WEB-INF/includes/sidebar-head.jspf" %>
 </head>
 
 <body>
+<%@ include file="/WEB-INF/includes/sidebar.jspf" %>
+<div class="fa-page-content">
+
 <div class="container">
 
     <h1>QUẢN LÝ KHÁCH HÀNG</h1>
@@ -260,5 +266,20 @@ td input { width: 100%; }
     </a>
 
 </div>
+
+<a class="gp-home-float" href="<%= context %>/index.jsp" title="Quay lại trang chủ">
+    <i class="fa-solid fa-house"></i><span>Quay lại trang chủ</span>
+</a>
+<style>
+.gp-home-float{position:fixed;right:22px;bottom:20px;z-index:1200;display:inline-flex;align-items:center;gap:9px;
+padding:12px 17px;border-radius:12px;background:#101d32;color:#fff;text-decoration:none;
+font:600 12px 'Be Vietnam Pro',sans-serif;box-shadow:0 5px 18px rgba(16,29,50,.2);transition:.2s}
+.gp-home-float:hover{background:#f58220;color:#fff;transform:translateY(-2px)}
+@media(max-width:600px){.gp-home-float{right:12px;bottom:12px;padding:11px 13px}.gp-home-float span{display:none}}
+</style>
+
+
+</div>
 </body>
 </html>
+

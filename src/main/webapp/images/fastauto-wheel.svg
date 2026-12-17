@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#b8c4d2"/><stop offset="1" stop-color="#68788b"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad55"/><stop offset="1" stop-color="#ed6c0a"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="57" fill="#10233d" stroke="url(#orange)" stroke-width="5"/>
+<circle cx="64" cy="64" r="45" fill="#0a1729" stroke="url(#rim)" stroke-width="7"/>
+<g fill="url(#rim)" stroke="#64758a" stroke-width="1.2">
+ <path d="M59 23h10l3 30-8 9-8-9z"/><path d="M59 23h10l3 30-8 9-8-9z" transform="rotate(45 64 64)"/>
+ <path d="M59 23h10l3 30-8 9-8-9z" transform="rotate(90 64 64)"/><path d="M59 23h10l3 30-8 9-8-9z" transform="rotate(135 64 64)"/>
+ <path d="M59 23h10l3 30-8 9-8-9z" transform="rotate(180 64 64)"/><path d="M59 23h10l3 30-8 9-8-9z" transform="rotate(225 64 64)"/>
+ <path d="M59 23h10l3 30-8 9-8-9z" transform="rotate(270 64 64)"/><path d="M59 23h10l3 30-8 9-8-9z" transform="rotate(315 64 64)"/>
+</g>
+<circle cx="64" cy="64" r="17" fill="url(#orange)" stroke="#ffe0bd" stroke-width="3"/>
+<circle cx="64" cy="64" r="7" fill="#12243d"/>
+</svg>

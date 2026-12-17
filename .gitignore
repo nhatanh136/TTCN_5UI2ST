@@ -12,3 +12,16 @@ Thumbs.db
 .env
 *.properties.local
 src/main/java/com/gara/util/GeneratePassword.java
+
+# Backup files
+*.bak
+*.backup
+*.before-shared-sidebar
+pom_backup.xml
+src_backup_1012/
+backup_menu_thanhtoan/
+
+# Archive files
+*.zip
+
+*.before-*

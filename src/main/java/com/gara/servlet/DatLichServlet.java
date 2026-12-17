@@ -61,18 +61,21 @@ public class DatLichServlet extends HttpServlet {
 
     private boolean laNhanVien(String vaiTro) {
         String role = chuanHoaVaiTro(vaiTro);
+
         return role.equals("nhanvien")
                 || role.equals("employee");
     }
 
     private boolean laAdmin(String vaiTro) {
         String role = chuanHoaVaiTro(vaiTro);
+
         return role.equals("admin")
                 || role.equals("quantri");
     }
 
     private boolean laKhachHang(String vaiTro) {
         String role = chuanHoaVaiTro(vaiTro);
+
         return role.equals("khachhang")
                 || role.equals("customer");
     }
@@ -133,8 +136,6 @@ public class DatLichServlet extends HttpServlet {
 
         if (!kiemTraDangNhap(session)) {
 
-            System.out.println("Khong co Session dang nhap!");
-
             response.sendRedirect(
                     request.getContextPath() + "/login.jsp"
             );
@@ -146,11 +147,7 @@ public class DatLichServlet extends HttpServlet {
         System.out.println("Ma tai khoan: "
                 + session.getAttribute("maTaiKhoan"));
 
-        System.out.println("Vai tro goc trong Session: "
-                + vaiTro);
-
-        System.out.println("Vai tro sau chuan hoa: "
-                + chuanHoaVaiTro(vaiTro));
+        System.out.println("Vai tro: " + vaiTro);
 
         try {
 
@@ -168,14 +165,8 @@ public class DatLichServlet extends HttpServlet {
             // KHACH HANG
             if (laKhachHang(vaiTro)) {
 
-                System.out.println(
-                        "Khach hang truy cap lich hen."
-                );
-
                 int maTaiKhoan = layMaTaiKhoan(session);
                 int maKhachHang = layMaKhachHang(maTaiKhoan);
-
-                System.out.println("Ma khach hang: " + maKhachHang);
 
                 if (maKhachHang == -1) {
 
@@ -190,10 +181,6 @@ public class DatLichServlet extends HttpServlet {
 
                 // KHACH HANG XEM LICH HEN CUA MINH
                 if ("lichcuatoi".equals(chucNang)) {
-
-                    System.out.println(
-                            "Khach hang xem lich hen cua minh."
-                    );
 
                     hienThiLichHenCuaKhachHang(
                             request,
@@ -211,11 +198,6 @@ public class DatLichServlet extends HttpServlet {
                 );
                 return;
             }
-
-            // VAI TRO KHONG HOP LE
-            System.out.println(
-                    "Vai tro khong duoc ho tro: " + vaiTro
-            );
 
             response.sendRedirect(
                     request.getContextPath() + "/index.jsp"
@@ -265,7 +247,11 @@ public class DatLichServlet extends HttpServlet {
         // NHAN VIEN HOAC ADMIN CAP NHAT LICH HEN
         if (laNhanVien(vaiTro) || laAdmin(vaiTro)) {
 
-            xuLyCapNhatLichHen(request, response);
+            xuLyCapNhatLichHen(
+                    request,
+                    response,
+                    laNhanVien(vaiTro)
+            );
             return;
         }
 
@@ -291,15 +277,20 @@ public class DatLichServlet extends HttpServlet {
                 return;
             }
 
+            // LAY DU LIEU TU FORM
             String maXeStr = request.getParameter("maXe");
+            String maDichVuStr = request.getParameter("maDichVu");
             String ngayHenStr = request.getParameter("ngayHen");
             String gioHenStr = request.getParameter("gioHen");
             String noiDung = request.getParameter("noiDung");
 
+            // KIEM TRA THONG TIN BAT BUOC
             if (maXeStr == null
+                    || maDichVuStr == null
                     || ngayHenStr == null
                     || gioHenStr == null
                     || maXeStr.trim().isEmpty()
+                    || maDichVuStr.trim().isEmpty()
                     || ngayHenStr.trim().isEmpty()
                     || gioHenStr.trim().isEmpty()) {
 
@@ -307,18 +298,20 @@ public class DatLichServlet extends HttpServlet {
                         request,
                         response,
                         maKhachHang,
-                        "Vui long nhap day du thong tin dat lich!"
+                        "Vui long chon xe, dich vu, ngay va gio hen!"
                 );
                 return;
             }
 
             int maXe;
+            int maDichVu;
             LocalDate ngayHen;
             LocalTime gioHen;
 
             try {
 
                 maXe = Integer.parseInt(maXeStr.trim());
+                maDichVu = Integer.parseInt(maDichVuStr.trim());
                 ngayHen = LocalDate.parse(ngayHenStr.trim());
                 gioHen = LocalTime.parse(gioHenStr.trim());
 
@@ -329,11 +322,12 @@ public class DatLichServlet extends HttpServlet {
                         request,
                         response,
                         maKhachHang,
-                        "Thong tin xe, ngay hen hoac gio hen khong hop le!"
+                        "Thong tin xe, dich vu, ngay hen hoac gio hen khong hop le!"
                 );
                 return;
             }
 
+            // KIEM TRA MA XE
             if (maXe <= 0) {
 
                 hienThiLoi(
@@ -345,7 +339,20 @@ public class DatLichServlet extends HttpServlet {
                 return;
             }
 
-            // KIEM TRA GIO LAM VIEC CUA GARA: 07:00 - 17:00
+            // KIEM TRA MA DICH VU
+            if (maDichVu <= 0
+                    || !lichHenDAO.kiemTraDichVu(maDichVu)) {
+
+                hienThiLoi(
+                        request,
+                        response,
+                        maKhachHang,
+                        "Dich vu khong hop le hoac da ngung ap dung!"
+                );
+                return;
+            }
+
+            // KIEM TRA GIO LAM VIEC: 07:00 - 17:00
             if (gioHen.isBefore(LocalTime.of(7, 0))
                     || gioHen.isAfter(LocalTime.of(17, 0))) {
 
@@ -358,70 +365,71 @@ public class DatLichServlet extends HttpServlet {
                 return;
             }
 
-            // KIEM TRA LICH HEN PHAI CACH THOI DIEM DAT IT NHAT 24 GIO
+            // KIEM TRA DAT TRUOC IT NHAT 24 GIO
+            LocalDateTime thoiGianHienTai =
+                    LocalDateTime.now();
 
-LocalDateTime thoiGianHienTai = LocalDateTime.now();
-LocalDateTime thoiGianHen = ngayHen.atTime(gioHen);
+            LocalDateTime thoiGianHen =
+                    ngayHen.atTime(gioHen);
 
-// IN THONG TIN KIEM TRA
-System.out.println("===== KIEM TRA DAT LICH =====");
-System.out.println("Thoi gian hien tai: " + thoiGianHienTai);
-System.out.println("Thoi gian hen: " + thoiGianHen);
-System.out.println("Thoi gian toi thieu: "
-        + thoiGianHienTai.plusHours(24));
+            System.out.println("===== KIEM TRA DAT LICH =====");
+            System.out.println("Thoi gian hien tai: "
+                    + thoiGianHienTai);
+            System.out.println("Thoi gian hen: "
+                    + thoiGianHen);
 
-// KIEM TRA DAT TRUOC IT NHAT 24 GIO
-if (thoiGianHen.isBefore(thoiGianHienTai.plusHours(24))) {
+            if (thoiGianHen.isBefore(
+                    thoiGianHienTai.plusHours(24))) {
 
-    System.out.println("TU CHOI: LICH HEN CHUA DU 24 GIO");
+                hienThiLoi(
+                        request,
+                        response,
+                        maKhachHang,
+                        "Lich hen phai duoc dat truoc it nhat 24 gio!"
+                );
+                return;
+            }
 
-    hienThiLoi(
-            request,
-            response,
-            maKhachHang,
-            "Lich hen phai duoc dat truoc it nhat 24 gio!"
-    );
-    return;
-}
+            // KIEM TRA XE CO THUOC KHACH HANG KHONG
+            if (!lichHenDAO.kiemTraXeCuaKhachHang(
+                    maXe,
+                    maKhachHang)) {
 
-// KIEM TRA XE CO THUOC KHACH HANG KHONG
-if (!lichHenDAO.kiemTraXeCuaKhachHang(
-        maXe,
-        maKhachHang)) {
+                hienThiLoi(
+                        request,
+                        response,
+                        maKhachHang,
+                        "Xe khong hop le hoac khong thuoc khach hang!"
+                );
+                return;
+            }
 
-    hienThiLoi(
-            request,
-            response,
-            maKhachHang,
-            "Xe khong hop le hoac khong thuoc khach hang!"
-    );
-    return;
-}
+            // LUU LICH HEN KEM MA DICH VU
+            boolean ketQua = lichHenDAO.datLich(
+                    maKhachHang,
+                    maXe,
+                    maDichVu,
+                    Date.valueOf(ngayHen),
+                    Time.valueOf(gioHen),
+                    noiDung
+            );
 
-// NEU HOP LE MOI TIEN HANH LUU LICH HEN
-boolean ketQua = lichHenDAO.datLich(
-        maKhachHang,
-        maXe,
-        Date.valueOf(ngayHen),
-        Time.valueOf(gioHen),
-        noiDung
-);
-      if (ketQua) {
+            if (ketQua) {
 
-    response.sendRedirect(
-            request.getContextPath() + "/datlich?thongBao=thanhcong"
-    );
+                response.sendRedirect(
+                        request.getContextPath()
+                        + "/datlich?thongBao=thanhcong"
+                );
 
-} else {
+            } else {
 
-    hienThiLoi(
-            request,
-            response,
-            maKhachHang,
-            "Dat lich that bai, vui long thu lai!"
-    );
-}
-
+                hienThiLoi(
+                        request,
+                        response,
+                        maKhachHang,
+                        "Dat lich that bai, vui long thu lai!"
+                );
+            }
 
         } catch (Exception e) {
 
@@ -435,12 +443,13 @@ boolean ketQua = lichHenDAO.datLich(
     }
 
     // ==========================================
-    // 5. NHAN VIEN XAC NHAN / TU CHOI LICH HEN
+    // 5. NHAN VIEN XAC NHAN LICH HEN
     // ==========================================
 
     private void xuLyCapNhatLichHen(
             HttpServletRequest request,
-            HttpServletResponse response)
+            HttpServletResponse response,
+            boolean laNhanVien)
             throws ServletException, IOException {
 
         String maLichHenStr =
@@ -464,18 +473,30 @@ boolean ketQua = lichHenDAO.datLich(
                     maLichHenStr.trim()
             );
 
+            if (maLichHen <= 0) {
+
+                response.sendRedirect(
+                        request.getContextPath()
+                        + "/datlich?thongBao=thatbai"
+                );
+                return;
+            }
+
             String trangThai;
 
             if ("xacNhan".equals(hanhDong)) {
 
                 trangThai = "Da xac nhan";
 
-            } else if ("tuChoi".equals(hanhDong)) {
+            } else if ("tuChoi".equals(hanhDong)
+                    && !laNhanVien) {
 
+                // ADMIN VAN GIU QUYEN TU CHOI
                 trangThai = "Da huy";
 
             } else {
 
+                // NHAN VIEN KHONG DUOC HUY HOAC TU CHOI
                 response.sendRedirect(
                         request.getContextPath()
                         + "/datlich?thongBao=thatbai"
@@ -556,9 +577,17 @@ boolean ketQua = lichHenDAO.datLich(
         List<XeOTo> danhSachXe =
                 lichHenDAO.getDanhSachXe(maKhachHang);
 
+        List<Map<String, Object>> danhSachDichVu =
+                lichHenDAO.getDanhSachDichVu();
+
         request.setAttribute(
                 "danhSachXe",
                 danhSachXe
+        );
+
+        request.setAttribute(
+                "danhSachDichVu",
+                danhSachDichVu
         );
 
         request.getRequestDispatcher(
@@ -579,18 +608,23 @@ boolean ketQua = lichHenDAO.datLich(
                 "DA VAO HAM QUAN LY LICH HEN!"
         );
 
+        String boLoc = request.getParameter("boLoc");
+        if (!"cho-xac-nhan".equals(boLoc)
+                && !"hom-nay".equals(boLoc)) {
+            boLoc = null;
+        }
+
         List<Map<String, Object>> danhSach =
-                lichHenDAO.getDanhSachLichHen();
+                lichHenDAO.getDanhSachLichHen(boLoc);
 
         System.out.println(
                 "So luong lich hen: "
                 + (danhSach == null ? 0 : danhSach.size())
+                + " | Bo loc: " + (boLoc == null ? "tat-ca" : boLoc)
         );
 
-        request.setAttribute(
-                "danhSachLichHen",
-                danhSach
-        );
+        request.setAttribute("boLocLichHen", boLoc);
+        request.setAttribute("danhSachLichHen", danhSach);
 
         request.getRequestDispatcher(
                 "/nhanvien/quanlylichhen.jsp"
@@ -649,9 +683,17 @@ boolean ketQua = lichHenDAO.datLich(
             List<XeOTo> danhSachXe =
                     lichHenDAO.getDanhSachXe(maKhachHang);
 
+            List<Map<String, Object>> danhSachDichVu =
+                    lichHenDAO.getDanhSachDichVu();
+
             request.setAttribute(
                     "danhSachXe",
                     danhSachXe
+            );
+
+            request.setAttribute(
+                    "danhSachDichVu",
+                    danhSachDichVu
             );
 
             request.getRequestDispatcher(

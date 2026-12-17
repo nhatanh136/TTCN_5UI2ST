@@ -1,7 +1,9 @@
-```jsp
+﻿
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.text.Normalizer" %>
 <%@ page import="java.util.Locale" %>
+<%@ page import="java.sql.Connection,java.sql.PreparedStatement,java.sql.ResultSet" %>
+<%@ page import="com.gara.util.DBConnection" %>
 
 <%
     // KIỂM TRA ĐĂNG NHẬP
@@ -47,6 +49,34 @@
             : "Người dùng";
 
     String ctx = request.getContextPath();
+
+    // THỐNG KÊ DASHBOARD TỪ DATABASE
+    int soLichChoXacNhan = 0;
+    int soLichHenHomNay = 0;
+
+    if (laAdmin || laNhanVien) {
+        String sqlCho = "SELECT COUNT(*) FROM lichhen WHERE TrangThai = 'Cho xac nhan'";
+        String sqlHomNay = "SELECT COUNT(*) FROM lichhen "
+                + "WHERE NgayHen = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00'))";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement psCho = conn.prepareStatement(sqlCho);
+             ResultSet rsCho = psCho.executeQuery();
+             PreparedStatement psHomNay = conn.prepareStatement(sqlHomNay);
+             ResultSet rsHomNay = psHomNay.executeQuery()) {
+
+            if (rsCho.next()) {
+                soLichChoXacNhan = rsCho.getInt(1);
+            }
+
+            if (rsHomNay.next()) {
+                soLichHenHomNay = rsHomNay.getInt(1);
+            }
+
+        } catch (Exception ex) {
+            application.log("Khong the tai so lieu thong ke trang chu FastAuto", ex);
+        }
+    }
 %>
 
 <!DOCTYPE html>
@@ -55,7 +85,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Garage Premium - Trang chủ</title>
+    <title>FastAuto - Trang chủ</title>
 
     <!-- BOOTSTRAP -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -122,6 +152,13 @@
             font-size: 38px;
             color: var(--orange);
             margin-bottom: 8px;
+        }
+
+        .brand-icon img {
+            width: 62px;
+            height: 62px;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 10px rgba(245,130,32,.25));
         }
 
         .brand h2 {
@@ -259,7 +296,7 @@
             white-space: nowrap;
         }
 
-        /* PORSCHE BANNER - GIỮ NGUYÊN */
+        /* PORSCHE BANNER */
         .porsche-banner {
             position: relative;
             min-height: 350px;
@@ -290,9 +327,17 @@
         .porsche-label {
             color: var(--orange);
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 900;
             letter-spacing: 4px;
             text-transform: uppercase;
+        }
+
+        .fastauto-slogan {
+            color: #f8a45d;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin: 8px 0 12px;
         }
 
         .porsche-content h1 {
@@ -330,6 +375,7 @@
             background: var(--orange-dark);
             color: white;
             transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(245,130,32,.32);
         }
 
         /* STATISTICS */
@@ -387,6 +433,28 @@
             margin: 0;
         }
 
+        .stat-card-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .stat-card-link small {
+            display: block;
+            color: #8793a5;
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .stat-card-link:hover {
+            transform: translateY(-7px) scale(1.015);
+            box-shadow: 0 16px 34px rgba(16,29,50,.16);
+        }
+
         /* SECTION HEADING */
         .section-heading {
             display: flex;
@@ -411,11 +479,26 @@
         }
 
         .service-card {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
             background: white;
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 5px 18px rgba(16,29,50,0.07);
-            transition: 0.3s;
+            transition: transform .3s, box-shadow .3s;
+        }
+
+        .service-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(245,130,32,0);
+            border-radius: 16px;
+            pointer-events: none;
+            transition: .3s;
         }
 
         .service-card:hover {
@@ -423,10 +506,16 @@
             box-shadow: 0 12px 28px rgba(16,29,50,0.14);
         }
 
+        .service-card:hover::after {
+            border-color: rgba(245,130,32,.55);
+        }
+
         .service-image-wrap {
+            position: relative;
             height: 175px;
             overflow: hidden;
             background: #e5eaf1;
+            flex-shrink: 0;
         }
 
         .service-image {
@@ -434,14 +523,30 @@
             height: 100%;
             object-fit: cover;
             display: block;
-            transition: transform 0.4s;
+            transition: transform .4s;
         }
 
         .service-card:hover .service-image {
-            transform: scale(1.06);
+            transform: scale(1.07);
+        }
+
+        .service-image-wrap::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 45%, rgba(9,25,44,.25));
+            opacity: 0;
+            transition: .3s;
+        }
+
+        .service-card:hover .service-image-wrap::after {
+            opacity: 1;
         }
 
         .service-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             padding: 18px;
         }
 
@@ -451,11 +556,109 @@
             margin-bottom: 9px;
         }
 
-        .service-content p {
+        .service-content > p {
             color: var(--muted);
             font-size: 11px;
             line-height: 1.8;
+            margin: 0 0 12px;
+        }
+
+        /* SERVICE PROCESS DETAILS */
+        .service-detail {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            padding: 0 14px;
+            background: #f7f9fc;
+            border-radius: 12px;
+            transition: max-height .45s ease,
+                        opacity .3s ease,
+                        padding .3s ease;
+        }
+
+        .service-detail h6 {
+            color: #101d32;
+            font-size: 12px;
+            font-weight: 800;
+            margin: 12px 0 10px;
+        }
+
+        .service-detail ol {
+            padding-left: 18px;
             margin: 0;
+        }
+
+        .service-detail li {
+            color: #66758a;
+            font-size: 11px;
+            line-height: 1.8;
+            margin-bottom: 5px;
+        }
+
+        .service-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .service-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 9px;
+            border-radius: 20px;
+            background: #fff0e3;
+            color: #d9680c;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .service-result {
+            color: #526176;
+            font-size: 11px;
+            line-height: 1.7;
+            margin-top: 10px;
+        }
+
+        .service-result strong {
+            color: #172b4d;
+        }
+
+        .service-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            margin-top: auto;
+            padding: 10px 12px;
+            border: 1px solid var(--orange);
+            border-radius: 9px;
+            background: white;
+            color: #e87516;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .service-toggle:hover {
+            background: var(--orange);
+            color: white;
+        }
+
+        .service-card.is-expanded .service-detail {
+            max-height: 500px;
+            opacity: 1;
+            padding: 1px 14px 14px;
+        }
+
+        .service-card.is-expanded .service-toggle {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: white;
         }
 
         /* FOOTER */
@@ -521,112 +724,45 @@
                 text-align: center;
             }
         }
+
+        /* HOVER TRÊN MÁY TÍNH */
+        @media (hover: hover) and (pointer: fine) {
+            .service-card:hover .service-detail,
+            .service-card:focus-within .service-detail {
+                max-height: 500px;
+                opacity: 1;
+                padding: 1px 14px 14px;
+            }
+
+            .service-card:hover .service-toggle,
+            .service-card:focus-within .service-toggle {
+                background: var(--navy);
+                border-color: var(--navy);
+                color: white;
+            }
+        }
+
+        /* HỖ TRỢ NGƯỜI DÙNG GIẢM CHUYỂN ĐỘNG */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+                animation: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
+
+    <link rel="icon" type="image/svg+xml" href="<%= ctx %>/images/fastauto-wheel.svg">
+    <link rel="stylesheet" href="<%= ctx %>/css/fastauto.css">
+<%@ include file="/WEB-INF/includes/sidebar-head.jspf" %>
 </head>
 
 <body>
 
 <!-- SIDEBAR -->
-<aside class="sidebar">
-
-    <div class="brand">
-        <div class="brand-icon">
-            <i class="fas fa-car-side"></i>
-        </div>
-
-        <h2>GARAGE Ô TÔ</h2>
-        <p>PREMIUM SERVICE</p>
-    </div>
-
-    <a href="<%= ctx %>/index.jsp" class="menu-link active">
-        <i class="fas fa-house"></i>
-        <span>Tổng quan</span>
-    </a>
-
-    <% if (laKhachHang) { %>
-
-        <div class="menu-label">Dịch vụ khách hàng</div>
-
-        <a href="<%= ctx %>/datlich" class="menu-link">
-            <i class="fas fa-calendar-plus"></i>
-            <span>Đặt lịch hẹn</span>
-        </a>
-
-        <a href="<%= ctx %>/datlich?chucNang=lichcuatoi" class="menu-link">
-            <i class="fas fa-calendar-check"></i>
-            <span>Lịch hẹn của tôi</span>
-        </a>
-
-        <a href="<%= ctx %>/dangkyxe" class="menu-link">
-            <i class="fas fa-car"></i>
-            <span>Đăng ký xe</span>
-        </a>
-
-        <a href="<%= ctx %>/xecuatoi" class="menu-link">
-            <i class="fas fa-car-side"></i>
-            <span>Xe của tôi</span>
-        </a>
-
-    <% } else { %>
-
-        <div class="menu-label">Quản lý gara</div>
-
-        <a href="<%= ctx %>/datlich" class="menu-link">
-            <i class="fas fa-calendar-check"></i>
-            <span>Quản lý lịch hẹn</span>
-        </a>
-
-        <a href="<%= ctx %>/dangkyxe" class="menu-link">
-            <i class="fas fa-car"></i>
-            <span>Quản lý xe ô tô</span>
-        </a>
-
-        <a href="#" class="menu-link">
-            <i class="fas fa-file-invoice"></i>
-            <span>Phiếu sửa chữa</span>
-        </a>
-
-        <a href="#" class="menu-link">
-            <i class="fas fa-screwdriver-wrench"></i>
-            <span>Dịch vụ</span>
-        </a>
-
-        <a href="#" class="menu-link">
-            <i class="fas fa-boxes-stacked"></i>
-            <span>Kho phụ tùng</span>
-        </a>
-
-        <a href="#" class="menu-link">
-            <i class="fas fa-receipt"></i>
-            <span>Hóa đơn</span>
-        </a>
-
-        <a href="#" class="menu-link">
-            <i class="fas fa-chart-column"></i>
-            <span>Thống kê</span>
-        </a>
-
-        <% if (laAdmin) { %>
-
-            <div class="menu-label">Quản trị hệ thống</div>
-
-            <a href="#" class="menu-link">
-                <i class="fas fa-users-gear"></i>
-                <span>Quản lý tài khoản</span>
-            </a>
-
-        <% } %>
-
-    <% } %>
-
-    <hr class="menu-divider">
-
-    <a href="<%= ctx %>/logout" class="menu-link logout-link">
-        <i class="fas fa-right-from-bracket"></i>
-        <span>Đăng xuất</span>
-    </a>
-
-</aside>
+<%@ include file="/WEB-INF/includes/sidebar.jspf" %>
 
 
 <!-- MAIN CONTENT -->
@@ -636,9 +772,9 @@
     <div class="top-header">
 
         <div>
-            <h3>Tổng quan hệ thống</h3>
+            <h3>Trang chủ</h3>
             <p>
-                Chào mừng bạn đến với Garage Premium –
+                Chào mừng bạn đến với FastAuto –
                 nơi chăm sóc xế yêu bằng sự tận tâm và chuyên nghiệp!
             </p>
         </div>
@@ -669,11 +805,11 @@
         <div class="porsche-content">
 
             <div class="porsche-label">
-                Garage Premium
+                FASTAUTO
             </div>
 
             <h1>
-                CHĂM XE <span>BẰNG ĐAM MÊ</span>
+                ÂN CẦN - CHU ĐÁO <span> & TẬN TÂM</span>
             </h1>
 
             <p>
@@ -692,12 +828,14 @@
     </section>
 
 
-    <!-- THỐNG KÊ: CHỈ ADMIN VÀ NHÂN VIÊN -->
+    <!-- THỐNG KÊ -->
     <% if (laAdmin || laNhanVien) { %>
 
     <section class="stats-grid">
 
-        <div class="stat-card">
+        <a class="stat-card stat-card-link"
+           href="<%= ctx %>/datlich?boLoc=cho-xac-nhan"
+           title="Xem danh sách lịch hẹn chờ xác nhận">
 
             <div class="stat-icon icon-blue">
                 <i class="fas fa-car"></i>
@@ -705,12 +843,18 @@
 
             <div>
                 <p>Xe đang chờ</p>
-                <h2>08</h2>
+                <h2><%= soLichChoXacNhan %></h2>
+                <small>
+                    Lịch hẹn chưa xác nhận · Xem danh sách
+                    <i class="fas fa-arrow-right"></i>
+                </small>
             </div>
 
-        </div>
+        </a>
 
-        <div class="stat-card">
+        <a class="stat-card stat-card-link"
+           href="<%= ctx %>/datlich?boLoc=hom-nay"
+           title="Xem lịch hẹn hôm nay">
 
             <div class="stat-icon icon-green">
                 <i class="fas fa-calendar-check"></i>
@@ -718,10 +862,14 @@
 
             <div>
                 <p>Lịch hẹn hôm nay</p>
-                <h2>15</h2>
+                <h2><%= soLichHenHomNay %></h2>
+                <small>
+                    Lịch hẹn theo ngày hiện tại · Xem danh sách
+                    <i class="fas fa-arrow-right"></i>
+                </small>
             </div>
 
-        </div>
+        </a>
 
     </section>
 
@@ -737,81 +885,325 @@
 
         <div class="service-grid">
 
-            <!-- DỊCH VỤ 1 -->
+            <!-- DỊCH VỤ 1: THAY DẦU ĐỘNG CƠ -->
             <div class="service-card">
+
                 <div class="service-image-wrap">
                     <img class="service-image"
                          src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=85"
                          alt="Thay dầu động cơ">
                 </div>
+
                 <div class="service-content">
+
                     <h5>Thay dầu động cơ</h5>
-                    <p>Thay dầu và kiểm tra hệ thống bôi trơn, giúp động cơ hoạt động ổn định.</p>
+
+                    <p>
+                        Thay dầu và kiểm tra hệ thống bôi trơn,
+                        giúp động cơ hoạt động ổn định.
+                    </p>
+
+                    <div class="service-detail">
+
+                        <h6>
+                            <i class="fas fa-list-check"></i>
+                            QUY TRÌNH THỰC HIỆN
+                        </h6>
+
+                        <ol>
+                            <li>Tiếp nhận xe và kiểm tra tình trạng dầu động cơ.</li>
+                            <li>Kiểm tra lọc dầu, mức dầu và dấu hiệu rò rỉ.</li>
+                            <li>Xả dầu cũ, thay lọc dầu nếu cần và châm dầu mới đúng tiêu chuẩn.</li>
+                            <li>Khởi động động cơ, kiểm tra rò rỉ và mức dầu sau thay.</li>
+                        </ol>
+
+                        <div class="service-meta">
+                            <span><i class="far fa-clock"></i> 30–45 phút</span>
+                            <span><i class="fas fa-oil-can"></i> Chăm sóc động cơ</span>
+                        </div>
+
+                        <div class="service-result">
+                            <strong>Kết quả:</strong>
+                            Dầu động cơ được thay mới, hệ thống bôi trơn
+                            được kiểm tra và xe sẵn sàng vận hành.
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="service-toggle" aria-expanded="false">
+                        <i class="fas fa-chevron-down"></i>
+                        Xem quy trình
+                    </button>
+
                 </div>
             </div>
 
-            <!-- DỊCH VỤ 2 -->
+
+            <!-- DỊCH VỤ 2: BẢO DƯỠNG ĐỊNH KỲ -->
             <div class="service-card">
+
                 <div class="service-image-wrap">
                     <img class="service-image"
                          src="https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=800&q=85"
                          alt="Bảo dưỡng ô tô định kỳ">
                 </div>
+
                 <div class="service-content">
+
                     <h5>Bảo dưỡng ô tô định kỳ</h5>
-                    <p>Kiểm tra và bảo dưỡng định kỳ, duy trì hiệu suất vận hành của xe.</p>
+
+                    <p>
+                        Kiểm tra và bảo dưỡng định kỳ,
+                        duy trì hiệu suất vận hành của xe.
+                    </p>
+
+                    <div class="service-detail">
+
+                        <h6>
+                            <i class="fas fa-list-check"></i>
+                            QUY TRÌNH THỰC HIỆN
+                        </h6>
+
+                        <ol>
+                            <li>Tiếp nhận xe, ghi nhận số kilomet và lịch sử bảo dưỡng.</li>
+                            <li>Kiểm tra động cơ, hệ thống phanh, lốp, đèn và các loại dung dịch.</li>
+                            <li>Thực hiện các hạng mục bảo dưỡng phù hợp với tình trạng xe.</li>
+                            <li>Kiểm tra tổng thể và bàn giao xe cho khách hàng.</li>
+                        </ol>
+
+                        <div class="service-meta">
+                            <span><i class="far fa-clock"></i> 1–3 giờ</span>
+                            <span><i class="fas fa-car"></i> Chăm sóc toàn diện</span>
+                        </div>
+
+                        <div class="service-result">
+                            <strong>Kết quả:</strong>
+                            Xe được kiểm tra và bảo dưỡng các hạng mục cần thiết,
+                            hỗ trợ duy trì khả năng vận hành ổn định.
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="service-toggle" aria-expanded="false">
+                        <i class="fas fa-chevron-down"></i>
+                        Xem quy trình
+                    </button>
+
                 </div>
             </div>
 
-            <!-- DỊCH VỤ 3 -->
+
+            <!-- DỊCH VỤ 3: SỬA CHỮA ĐỘNG CƠ -->
             <div class="service-card">
+
                 <div class="service-image-wrap">
                     <img class="service-image"
                          src="https://2708autos.site/assets/mechanic-gallery.png"
                          alt="Sửa chữa động cơ">
                 </div>
+
                 <div class="service-content">
+
                     <h5>Sửa chữa động cơ</h5>
-                    <p>Kiểm tra, chẩn đoán và khắc phục các sự cố kỹ thuật trên xe.</p>
+
+                    <p>
+                        Kiểm tra, chẩn đoán và khắc phục
+                        các sự cố kỹ thuật trên xe.
+                    </p>
+
+                    <div class="service-detail">
+
+                        <h6>
+                            <i class="fas fa-list-check"></i>
+                            QUY TRÌNH THỰC HIỆN
+                        </h6>
+
+                        <ol>
+                            <li>Tiếp nhận xe và ghi nhận các dấu hiệu bất thường từ khách hàng.</li>
+                            <li>Kiểm tra, chẩn đoán nguyên nhân gây lỗi động cơ.</li>
+                            <li>Thông báo tình trạng, lập phương án và báo giá sửa chữa.</li>
+                            <li>Thực hiện sửa chữa sau khi khách hàng đồng ý, sau đó kiểm tra lại.</li>
+                        </ol>
+
+                        <div class="service-meta">
+                            <span><i class="far fa-clock"></i> Tùy tình trạng xe</span>
+                            <span><i class="fas fa-gears"></i> Chẩn đoán kỹ thuật</span>
+                        </div>
+
+                        <div class="service-result">
+                            <strong>Kết quả:</strong>
+                            Các lỗi động cơ được xử lý theo phương án đã thống nhất
+                            và xe được kiểm tra trước khi bàn giao.
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="service-toggle" aria-expanded="false">
+                        <i class="fas fa-chevron-down"></i>
+                        Xem quy trình
+                    </button>
+
                 </div>
             </div>
 
-            <!-- DỊCH VỤ 4 -->
+
+            <!-- DỊCH VỤ 4: SỬA CHỮA HỆ THỐNG PHANH -->
             <div class="service-card">
+
                 <div class="service-image-wrap">
                     <img class="service-image"
                          src="https://cdn.prod.website-files.com/6945c98bdbfd0a18f3144ae6/6945d18c14b4cdf07869971e_the-hidden-connection-between-your-brakes-and-tires.png"
                          alt="Sửa chữa hệ thống phanh">
                 </div>
+
                 <div class="service-content">
+
                     <h5>Sửa chữa hệ thống phanh</h5>
-                    <p>Kiểm tra má phanh, đĩa phanh và hệ thống phanh để đảm bảo an toàn.</p>
+
+                    <p>
+                        Kiểm tra má phanh, đĩa phanh và hệ thống phanh
+                        để đảm bảo an toàn.
+                    </p>
+
+                    <div class="service-detail">
+
+                        <h6>
+                            <i class="fas fa-list-check"></i>
+                            QUY TRÌNH THỰC HIỆN
+                        </h6>
+
+                        <ol>
+                            <li>Tiếp nhận xe và kiểm tra biểu hiện bất thường khi phanh.</li>
+                            <li>Kiểm tra má phanh, đĩa phanh, dầu phanh và đường dẫn dầu.</li>
+                            <li>Đề xuất phương án sửa chữa hoặc thay thế và báo giá.</li>
+                            <li>Thực hiện sửa chữa, kiểm tra hoạt động phanh trước khi bàn giao.</li>
+                        </ol>
+
+                        <div class="service-meta">
+                            <span><i class="far fa-clock"></i> 1–3 giờ</span>
+                            <span><i class="fas fa-shield-halved"></i> An toàn vận hành</span>
+                        </div>
+
+                        <div class="service-result">
+                            <strong>Kết quả:</strong>
+                            Hệ thống phanh được kiểm tra và xử lý các vấn đề phát hiện,
+                            hỗ trợ đảm bảo an toàn khi vận hành.
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="service-toggle" aria-expanded="false">
+                        <i class="fas fa-chevron-down"></i>
+                        Xem quy trình
+                    </button>
+
                 </div>
             </div>
 
-            <!-- DỊCH VỤ 5 -->
+
+            <!-- DỊCH VỤ 5: THAY LỐP VÀ CÂN BẰNG BÁNH XE -->
             <div class="service-card">
+
                 <div class="service-image-wrap">
                     <img class="service-image"
                          src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=85"
                          alt="Thay lốp và cân bằng bánh xe">
                 </div>
+
                 <div class="service-content">
+
                     <h5>Thay lốp và cân bằng bánh xe</h5>
-                    <p>Kiểm tra áp suất, độ mòn và tình trạng lốp xe.</p>
+
+                    <p>
+                        Kiểm tra áp suất, độ mòn và tình trạng lốp xe.
+                    </p>
+
+                    <div class="service-detail">
+
+                        <h6>
+                            <i class="fas fa-list-check"></i>
+                            QUY TRÌNH THỰC HIỆN
+                        </h6>
+
+                        <ol>
+                            <li>Kiểm tra độ mòn, áp suất và tình trạng lốp hiện tại.</li>
+                            <li>Tư vấn lựa chọn loại lốp phù hợp với xe.</li>
+                            <li>Tháo lốp cũ, lắp lốp mới và cân bằng bánh xe.</li>
+                            <li>Kiểm tra áp suất, siết chặt bánh xe và bàn giao.</li>
+                        </ol>
+
+                        <div class="service-meta">
+                            <span><i class="far fa-clock"></i> 45–90 phút</span>
+                            <span><i class="fas fa-circle"></i> Lốp và bánh xe</span>
+                        </div>
+
+                        <div class="service-result">
+                            <strong>Kết quả:</strong>
+                            Lốp được thay hoặc xử lý theo yêu cầu,
+                            bánh xe được cân bằng và kiểm tra trước khi sử dụng.
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="service-toggle" aria-expanded="false">
+                        <i class="fas fa-chevron-down"></i>
+                        Xem quy trình
+                    </button>
+
                 </div>
             </div>
 
-            <!-- DỊCH VỤ 6 -->
+
+            <!-- DỊCH VỤ 6: NÂNG CẤP VÀ ĐỘ XE -->
             <div class="service-card">
+
                 <div class="service-image-wrap">
                     <img class="service-image"
                          src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=800&q=85"
                          alt="Nâng cấp và độ xe">
                 </div>
+
                 <div class="service-content">
+
                     <h5>Nâng cấp &amp; độ xe</h5>
-                    <p>Nâng cấp ngoại thất, nội thất và trang bị giúp chiếc xe nổi bật hơn.</p>
+
+                    <p>
+                        Nâng cấp ngoại thất, nội thất và trang bị
+                        giúp chiếc xe nổi bật hơn.
+                    </p>
+
+                    <div class="service-detail">
+
+                        <h6>
+                            <i class="fas fa-list-check"></i>
+                            QUY TRÌNH THỰC HIỆN
+                        </h6>
+
+                        <ol>
+                            <li>Trao đổi nhu cầu và phong cách nâng cấp của khách hàng.</li>
+                            <li>Kiểm tra xe và đánh giá khả năng tương thích của phụ kiện.</li>
+                            <li>Tư vấn phương án, chi phí và thời gian thực hiện.</li>
+                            <li>Lắp đặt sau khi khách hàng đồng ý, kiểm tra và bàn giao.</li>
+                        </ol>
+
+                        <div class="service-meta">
+                            <span><i class="far fa-clock"></i> Tùy hạng mục</span>
+                            <span><i class="fas fa-wand-magic-sparkles"></i> Cá nhân hóa xe</span>
+                        </div>
+
+                        <div class="service-result">
+                            <strong>Kết quả:</strong>
+                            Xe được nâng cấp theo phương án đã thống nhất,
+                            các hạng mục được kiểm tra trước khi bàn giao.
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="service-toggle" aria-expanded="false">
+                        <i class="fas fa-chevron-down"></i>
+                        Xem quy trình
+                    </button>
+
                 </div>
             </div>
 
@@ -824,7 +1216,7 @@
     <footer class="footer">
 
         <span>
-            © 2026 <strong>Garage Premium</strong>
+            © 2026 <strong>FastAuto</strong>
             - Hệ thống quản lý gara ô tô
         </span>
 
@@ -836,8 +1228,34 @@
 
 </main>
 
+<!-- BOOTSTRAP -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JAVASCRIPT: MỞ / ĐÓNG QUY TRÌNH DỊCH VỤ -->
+<script>
+document.querySelectorAll(".service-card").forEach(function(card) {
+
+    const button = card.querySelector(".service-toggle");
+
+    if (!button) {
+        return;
+    }
+
+    button.addEventListener("click", function() {
+
+        const isExpanded = card.classList.toggle("is-expanded");
+
+        button.setAttribute("aria-expanded", String(isExpanded));
+
+        button.innerHTML = isExpanded
+            ? '<i class="fas fa-chevron-up"></i> Thu gọn'
+            : '<i class="fas fa-chevron-down"></i> Xem quy trình';
+
+    });
+
+});
+</script>
 
 </body>
 </html>
-```
+

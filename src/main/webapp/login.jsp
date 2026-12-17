@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Đăng nhập - Gara Ô tô</title>
+    <title>Đăng nhập - FastAuto</title>
 
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -408,6 +408,8 @@
             }
         }
     </style>
+    <link rel="icon" type="image/svg+xml" href="<%= request.getContextPath() %>/images/fastauto-wheel.svg">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/fastauto.css">
 </head>
 
 <body>
@@ -471,7 +473,7 @@
         </div>
 
         <div class="brand-footer">
-            © 2026 Gara Ô tô - Hệ thống quản lý gara
+            © 2026 FastAuto - Hệ thống quản lý gara
         </div>
 
     </div>
@@ -595,97 +597,37 @@
                       onsubmit="return kiemTraMatKhau()">
 
                     <div class="mb-3">
-                        <label class="form-label">Họ tên</label>
-
-                        <div class="input-group-custom">
-                            <i class="fa-solid fa-user"></i>
-
-                            <input type="text"
-                                   name="hoTen"
-                                   class="form-control"
-                                   maxlength="100"
-                                   placeholder="Nhập họ và tên"
-                                   required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Số điện thoại</label>
-
+                        <label class="form-label">Số điện thoại hoặc Gmail</label>
                         <div class="input-group-custom">
                             <i class="fa-solid fa-phone"></i>
-
-                            <input type="tel"
-                                   name="soDienThoai"
-                                   class="form-control"
-                                   maxlength="15"
-                                   pattern="[0-9]{9,15}"
-                                   placeholder="Nhập số điện thoại"
-                                   required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-
-                        <div class="input-group-custom">
-                            <i class="fa-solid fa-envelope"></i>
-
-                            <input type="email"
-                                   name="email"
+                            <input type="text"
+                                   name="thongTinLienHe"
                                    class="form-control"
                                    maxlength="100"
-                                   placeholder="Nhập email"
-                                   required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Địa chỉ</label>
-
-                        <div class="input-group-custom">
-                            <i class="fa-solid fa-location-dot"></i>
-
-                            <input type="text"
-                                   name="diaChi"
-                                   class="form-control"
-                                   maxlength="255"
-                                   placeholder="Nhập địa chỉ"
-                                   required>
+                                   placeholder="Nhập số điện thoại hoặc Gmail"
+                                   autocomplete="email" required>
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Tên đăng nhập</label>
-
                         <div class="input-group-custom">
                             <i class="fa-solid fa-user"></i>
-
-                            <input type="text"
-                                   name="tenDangNhap"
-                                   class="form-control"
-                                   maxlength="50"
+                            <input type="text" name="tenDangNhap"
+                                   class="form-control" maxlength="50"
                                    placeholder="Tạo tên đăng nhập"
-                                   autocomplete="username"
-                                   required>
+                                   autocomplete="username" required>
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Mật khẩu</label>
-
                         <div class="input-group-custom">
                             <i class="fa-solid fa-lock"></i>
-
-                            <input type="password"
-                                   name="matKhau"
-                                   id="matKhau"
-                                   class="form-control"
-                                   minlength="6"
+                            <input type="password" name="matKhau" id="matKhau"
+                                   class="form-control" minlength="6"
                                    placeholder="Tạo mật khẩu"
-                                   autocomplete="new-password"
-                                   required>
-
+                                   autocomplete="new-password" required>
                             <i class="fa-solid fa-eye toggle-password"
                                onclick="togglePassword('matKhau', this)"></i>
                         </div>
@@ -693,19 +635,12 @@
 
                     <div class="mb-3">
                         <label class="form-label">Xác nhận mật khẩu</label>
-
                         <div class="input-group-custom">
                             <i class="fa-solid fa-lock"></i>
-
-                            <input type="password"
-                                   name="xacNhanMatKhau"
-                                   id="xacNhanMatKhau"
-                                   class="form-control"
-                                   minlength="6"
+                            <input type="password" name="xacNhanMatKhau" id="xacNhanMatKhau"
+                                   class="form-control" minlength="6"
                                    placeholder="Nhập lại mật khẩu"
-                                   autocomplete="new-password"
-                                   required>
-
+                                   autocomplete="new-password" required>
                             <i class="fa-solid fa-eye toggle-password"
                                onclick="togglePassword('xacNhanMatKhau', this)"></i>
                         </div>
@@ -717,7 +652,6 @@
                         Tạo tài khoản
                         <i class="fa-solid fa-arrow-right ms-2"></i>
                     </button>
-
                 </form>
 
             </div>

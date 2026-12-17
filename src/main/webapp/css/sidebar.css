@@ -1,0 +1,48 @@
+/* FastAuto Luxury Automotive sidebar */
+:root {
+    --fa-navy: #171d25;
+    --fa-navy-2: #202832;
+    --fa-orange: #b89a67;
+    --fa-sidebar-width: 250px;
+}
+* { box-sizing: border-box; }
+.fa-sidebar {
+    position: fixed; inset: 0 auto 0 0; width: var(--fa-sidebar-width);
+    min-width: var(--fa-sidebar-width); height: 100vh;
+    background: linear-gradient(180deg, #171d25 0%, #202832 58%, #252923 100%);
+    color: #f5f1e8; padding: 22px 15px; display: flex; flex-direction: column;
+    flex-shrink: 0; z-index: 1000; overflow-x: hidden; overflow-y: auto;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    border-right: 1px solid rgba(212,189,145,.14);
+    box-shadow: 12px 0 36px rgba(20,22,24,.08);
+}
+.fa-sidebar .fa-brand {
+    text-align: center; padding: 10px 5px 27px;
+    border-bottom: 1px solid rgba(212,189,145,.18); margin-bottom: 20px; flex-shrink: 0;
+}
+.fa-sidebar .fa-brand img { display:block; width:62px; height:62px; object-fit:contain; margin:0 auto 8px; filter:drop-shadow(0 5px 12px rgba(184,154,103,.25)); }
+.fa-sidebar .fa-brand h2 { font-size:21px; font-weight:800; letter-spacing:1.8px; margin:0 0 4px; color:#f4efe5; }
+.fa-sidebar .fa-brand p { font-size:10px; color:#b5aa96; letter-spacing:1.7px; margin:0; }
+.fa-sidebar .fa-menu-label { color:#a99b80; font-size:10px; font-weight:700; letter-spacing:1.5px; margin:18px 10px 9px; text-transform:uppercase; }
+.fa-sidebar .fa-menu-link {
+    display:flex; align-items:center; gap:13px; width:100%; padding:13px 14px;
+    margin-bottom:5px; border-radius:10px; color:#d7d8d5; font-size:13px;
+    font-weight:500; text-decoration:none; transition:background .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease;
+    flex-shrink:0; border:1px solid transparent;
+}
+.fa-sidebar .fa-menu-link i { width:20px; font-size:16px; text-align:center; flex-shrink:0; color:#bba77f; }
+.fa-sidebar .fa-menu-link:hover, .fa-sidebar .fa-menu-link.active {
+    color:#fff; background:linear-gradient(100deg,rgba(184,154,103,.28),rgba(184,154,103,.11));
+    border-color:rgba(212,189,145,.2); box-shadow:inset 3px 0 0 #c5aa79,0 7px 18px rgba(0,0,0,.12);
+    transform:translateX(2px);
+}
+.fa-sidebar .fa-menu-link:hover i, .fa-sidebar .fa-menu-link.active i { color:#e0c99c; }
+.fa-sidebar .fa-menu-divider { border:0; border-top:1px solid rgba(212,189,145,.16); margin:15px 5px; flex-shrink:0; }
+.fa-sidebar .fa-logout-link { margin-top:auto; color:#d8c29b; border:1px solid rgba(184,154,103,.35); }
+.fa-sidebar .fa-logout-link:hover { background:rgba(184,154,103,.2); color:#fff; }
+body .fa-page-content { box-sizing:border-box; width:calc(100% - var(--fa-sidebar-width)) !important; min-height:100vh; margin-left:var(--fa-sidebar-width) !important; }
+@media (max-width:768px) {
+    .fa-sidebar { position:relative; inset:auto; width:100%; min-width:0; height:auto; min-height:0; }
+    body .fa-page-content { width:100% !important; margin-left:0 !important; }
+}
+@media (prefers-reduced-motion:reduce) { .fa-sidebar * { transition:none !important; } }
